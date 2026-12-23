@@ -5,7 +5,6 @@ from .health import health_bp
 
 def create_app(config_name="development"):
     app = Flask(__name__)
-    
     config_class = config_by_name.get(config_name)
     
     if config_class is None:
