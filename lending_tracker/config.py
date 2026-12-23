@@ -2,10 +2,10 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 project_root = Path(__file__).resolve().parent.parent
-env_path = project_root / ".env"
+env_path = project_root / ".env" # Use this line if you want to load the actual env file
+# env_path = project_root / ".env.example"  # Remove the starting # to use the example env file
 
 load_dotenv(dotenv_path=env_path)
-
 
 class Config:
     JWT_SECRET = os.environ.get("JWT_SECRET")
@@ -15,12 +15,12 @@ class Config:
 
     if not JWT_SECRET:
         raise RuntimeError(
-            "JWT_SECRET is missing. Add JWT_SECRET to your .env file."
+            f"JWT_SECRET is missing. Add JWT_SECRET to your {env_path.name} file."
         )
         
     if not SQLALCHEMY_DATABASE_URI:
         raise RuntimeError(
-            "DATABASE_URL is missing. Add DATABASE_URL to your .env file."
+            f"DATABASE_URL is missing. Add DATABASE_URL to your {env_path.name} file."
             )
 
     DEBUG = False
