@@ -8,3 +8,5 @@ instance/
 *.db
 *.sqlite
 *.db*
+.DC_Store/
+DC_store/
