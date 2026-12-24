@@ -20,7 +20,10 @@ def create_app(config_name="development"):
     db.init_app(app)
     migrate.init_app(app, db)
     from .user_app.model import User  # noqa: F401
-
+    
     app.register_blueprint(health_bp)
+    from .user_app.auth_app import user_app_dp
+
+    app.register_blueprint(user_app_dp)
     
     return app
