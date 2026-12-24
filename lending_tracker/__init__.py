@@ -19,6 +19,8 @@ def create_app(config_name="development"):
     app.config["CONFIG_CLASS_NAME"] = config_class.__name__
     db.init_app(app)
     migrate.init_app(app, db)
+    from .user_app.model import User  # noqa: F401
+
     app.register_blueprint(health_bp)
     
     return app
