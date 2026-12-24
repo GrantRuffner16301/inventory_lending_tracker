@@ -10,3 +10,4 @@ instance/
 *.db*
 .DC_Store/
 DC_store/
+.DS_Store

@@ -3,6 +3,8 @@ from .config import config_by_name
 from .extensions import db, migrate
 from .health import health_bp
 
+
+
 def create_app(config_name="development"):
     app = Flask(__name__)
     config_class = config_by_name.get(config_name)
@@ -14,7 +16,9 @@ def create_app(config_name="development"):
         )
 
     app.config.from_object(config_class)
+    app.config["CONFIG_CLASS_NAME"] = config_class.__name__
     db.init_app(app)
     migrate.init_app(app, db)
     app.register_blueprint(health_bp)
+    
     return app
