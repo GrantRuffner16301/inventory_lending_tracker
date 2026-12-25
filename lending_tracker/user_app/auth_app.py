@@ -1,7 +1,10 @@
 import re
-from flask import Blueprint, jsonify, request
+from datetime import datetime, timedelta, timezone
+
+import jwt
+from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 from lending_tracker.extensions import db
 from lending_tracker.user_app.model import User
 
@@ -114,3 +117,101 @@ def register():
             },
         }
     ), 201
+
+
+@user_app_dp.route("/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True)
+    if data is None:
+        return jsonify(
+            {
+                "code": "INVALID_JSON",
+                "message": "Request body must be valid JSON",
+            }
+        ), 400
+    if not isinstance(data, dict):
+        return jsonify(
+            {
+                "code": "VALIDATION_ERROR",
+                "message": "Invalid login data",
+                "fields": {"body": ["Must be a JSON object"]},
+            }
+        ), 400
+
+    fields = {}
+    username = data.get("username")
+    password = data.get("password")
+
+    if username is None or (isinstance(username, str) and not username.strip()):
+        fields["username"] = ["Required"]
+    elif not isinstance(username, str):
+        fields["username"] = ["Must be a string"]
+    else:
+        username = username.strip()
+
+    if password is None or (isinstance(password, str) and not password):
+        fields["password"] = ["Required"]
+    elif not isinstance(password, str):
+        fields["password"] = ["Must be a string"]
+
+    if fields:
+        return jsonify(
+            {
+                "code": "VALIDATION_ERROR",
+                "message": "Invalid login data",
+                "fields": fields,
+            }
+        ), 400
+
+    try:
+        user = db.session.scalar(
+            db.select(User).where(User.username == username)
+        )
+        if user is None or not check_password_hash(user.password_hash, password):
+            return jsonify(
+                {
+                    "code": "INVALID_CREDENTIALS",
+                    "message": "Invalid username or password",
+                }
+            ), 401
+    except (SQLAlchemyError, ValueError):
+        db.session.rollback()
+        return jsonify(
+            {
+                "code": "INTERNAL_ERROR",
+                "message": "Unable to log in",
+            }
+        ), 500
+
+    now = datetime.now(timezone.utc)
+    access_ttl_seconds = current_app.config["JWT_ACCESS_TTL_SECONDS"]
+    try:
+        token = jwt.encode(
+            {
+                "sub": str(user.id),
+                "admin": False,
+                "iat": now,
+                "exp": now + timedelta(seconds=access_ttl_seconds),
+            },
+            current_app.config["JWT_SECRET"],
+            algorithm="HS256",
+        )
+    except (KeyError, TypeError, ValueError, jwt.PyJWTError):
+        current_app.logger.exception("JWT configuration is invalid")
+        return jsonify(
+            {
+                "code": "INTERNAL_ERROR",
+                "message": "Unable to log in",
+            }
+        ), 500
+
+    return jsonify(
+        {
+            "code": "LOGIN_SUCCESS",
+            "message": "Login successful",
+            "token_type": "Bearer",
+            "access_token": token,
+            "expires_in": access_ttl_seconds,
+            "user": {"id": user.id, "username": user.username},
+        }
+    ), 200

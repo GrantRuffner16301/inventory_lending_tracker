@@ -8,6 +8,16 @@ load_dotenv(dotenv_path=env_path)
 
 class Config:
     JWT_SECRET = os.environ.get("JWT_SECRET")
+    try:
+        JWT_ACCESS_TTL_SECONDS = int(
+            os.environ.get("JWT_ACCESS_TTL_SECONDS", "3600")
+        )
+    except ValueError as exc:
+        raise RuntimeError("JWT_ACCESS_TTL_SECONDS must be a positive integer.") from exc
+
+    if JWT_ACCESS_TTL_SECONDS <= 0:
+        raise RuntimeError("JWT_ACCESS_TTL_SECONDS must be a positive integer.")
+
     DATABASE_URL = os.environ.get("DATABASE_URL")
     APP_ENV_NAME = os.environ.get("APP_ENV_NAME", "unknown-env")
     SQLALCHEMY_DATABASE_URI = DATABASE_URL
