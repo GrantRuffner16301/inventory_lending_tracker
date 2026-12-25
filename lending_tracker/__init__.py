@@ -2,8 +2,8 @@ from flask import Flask
 from .config import config_by_name
 from .extensions import db, migrate
 from .health import health_bp
-
-
+from .loan_app.loan_app import loan_app_dp
+from .user_app.auth_app import user_app_dp
 
 def create_app(config_name="development"):
     app = Flask(__name__)
@@ -22,8 +22,7 @@ def create_app(config_name="development"):
     from .user_app.model import User  # noqa: F401
     
     app.register_blueprint(health_bp)
-    from .user_app.auth_app import user_app_dp
-
     app.register_blueprint(user_app_dp)
+    app.register_blueprint(loan_app_dp)
     
     return app
