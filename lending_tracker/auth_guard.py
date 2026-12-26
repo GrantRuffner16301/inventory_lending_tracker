@@ -21,8 +21,16 @@ def require_auth(view):
                 algorithms=["HS256"],
             )
             g.user_id = int(payload["sub"])
-        except Exception:
-            return jsonify({"code": "UNAUTHORIZED", "message": "A valid Bearer token is required"}), 401
+        except jwt.ExpiredSignatureError:
+            return jsonify({
+                "code": "UNAUTHORIZED",
+                "message": "Your token has expired. Please log in again.",
+            }), 401
+        except (jwt.InvalidTokenError, KeyError, TypeError, ValueError):
+            return jsonify({
+                "code": "UNAUTHORIZED",
+                "message": "Your token is invalid or malformed. Please log in again.",
+            }), 401
 
         return view(*args, **kwargs)
 
