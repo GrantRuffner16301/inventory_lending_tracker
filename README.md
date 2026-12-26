@@ -10,7 +10,7 @@ The project currently provides the Flask application setup and one endpoint:
 - The app factory supports `development`, `testing`, and `production` configurations.
 - Flask-SQLAlchemy and Flask-Migrate are initialized for database work.
 
-Loan and inventory routes, data models, and authentication are not implemented yet. The lending description above is the app's goal; the current API does not yet record or manage loans.
+Loan and inventory routes and data models are not implemented yet. `lending_tracker.auth_guard.require_auth` validates an HS256 Bearer JWT, checks its expiration, and stores the integer subject in `flask.g.user_id` before calling a protected view. The lending description above is the app's goal; the current API does not yet record or manage loans.
 
 ## Database & migrations
 Flask‑SQLAlchemy and Flask‑Migrate are initialized for future database work. At this stage of the course there are no models or migration files yet, so you don’t need to run any migration commands after cloning.
