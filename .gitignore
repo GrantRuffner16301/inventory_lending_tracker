@@ -12,3 +12,5 @@ instance/
 DC_store/
 .DS_Store
 summary.md
+scripts/
+scripts/*

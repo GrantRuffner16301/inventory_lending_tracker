@@ -71,3 +71,32 @@ def loans():
         "status": "OK", 
         "message": "Under construction. This endpoint coming soon."
     }), 200
+
+
+@loan_app_dp.route("/complaints", methods=["GET"])
+@require_auth
+def complaints():
+    """Placeholder complaints endpoint restricted to administrators."""
+    try:
+        user = db.session.get(User, g.user_id)
+        if user is None:
+            return jsonify({
+                "code": "UNAUTHORIZED",
+                "message": "The authenticated user account was not found",
+            }), 401
+        if not user.is_admin:
+            return jsonify({
+                "code": "FORBIDDEN",
+                "message": "Administrator access is required",
+            }), 403
+
+        return jsonify({
+            "status": "OK",
+            "message": "Complaints endpoint is under construction.",
+        }), 200
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({
+            "code": "INTERNAL_ERROR",
+            "message": "Unable to load complaints",
+        }), 500
