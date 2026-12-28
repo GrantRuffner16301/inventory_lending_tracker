@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from lending_tracker.auth_guard import require_auth
 from lending_tracker.extensions import db
 from lending_tracker.user_app.model import User
+from lending_tracker.loan_app.models import InventoryItem
 
 loan_app_dp = Blueprint("loans", __name__)
 
