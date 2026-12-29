@@ -122,8 +122,8 @@ def get_inventory_item(item_id):
         item = db.session.get(InventoryItem, item_id)
         if item is None:
             return jsonify({"code": "INVENTORY_ITEM_NOT_FOUND", "message": "Inventory item not found"}), 404
-        # if item.user_id != g.user_id:
-        #     return jsonify({"code": "FORBIDDEN", "message": "You do not have access to this inventory item"}), 403
+        if item.user_id != g.user_id:
+            return jsonify({"code": "FORBIDDEN", "message": "You do not have access to this inventory item"}), 403
         return jsonify({"item": _public_inventory_item(item)}), 200
     except SQLAlchemyError:
         db.session.rollback()
