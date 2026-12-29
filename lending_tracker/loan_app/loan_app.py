@@ -115,6 +115,20 @@ def get_my_inventory():
         db.session.rollback()
         return jsonify({"code": "INTERNAL_ERROR", "message": "Unable to load inventory"}), 500
 
+@loan_app_dp.route("/my_inventory/<int:item_id>", methods=["GET"])
+@require_auth
+def get_inventory_item(item_id):
+    try:
+        item = db.session.get(InventoryItem, item_id)
+        if item is None:
+            return jsonify({"code": "INVENTORY_ITEM_NOT_FOUND", "message": "Inventory item not found"}), 404
+        # if item.user_id != g.user_id:
+        #     return jsonify({"code": "FORBIDDEN", "message": "You do not have access to this inventory item"}), 403
+        return jsonify({"item": _public_inventory_item(item)}), 200
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"code": "INTERNAL_ERROR", "message": "Unable to load inventory item"}), 500
+
 @loan_app_dp.route("/loans")
 @require_auth
 def loans():
