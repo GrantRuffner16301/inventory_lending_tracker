@@ -15,6 +15,16 @@ def _public_user(user):
         "created_at": user.created_at.isoformat(),
     }
 
+def _public_inventory_item(item):
+    return {
+        "id": item.id,
+        "name": item.name,
+        "category": item.category,
+        "available": item.available,
+        "created_at": item.created_at.isoformat(),
+        "user_id": item.user_id,
+    }
+
 @loan_app_dp.route("/profile", methods=["GET"])
 @require_auth
 def get_profile():
@@ -64,6 +74,46 @@ def update_profile():
     except SQLAlchemyError:
         db.session.rollback()
         return jsonify({"code": "INTERNAL_ERROR", "message": "Unable to update profile"}), 500
+
+@loan_app_dp.route("/my_inventory", methods=["POST"])
+@require_auth
+def create_inventory_item():
+    data = request.get_json(silent=True)
+    if data is None:
+        return jsonify({"code": "INVALID_JSON", "message": "Request body must be valid JSON"}), 400
+    if not isinstance(data, dict):
+        return jsonify({"code": "VALIDATION_ERROR", "message": "Request body must be a JSON object"}), 400
+    if "user_id" in data:
+        return jsonify({"code": "USER_ID_NOT_ALLOWED", "message": "user_id must not be provided"}), 400
+    if "name" not in data or "category" not in data:
+        return jsonify({"code": "VALIDATION_ERROR", "message": "name and category are required"}), 400
+
+    try:
+        item = InventoryItem(
+            name=data["name"],
+            category=data["category"],
+            user_id=g.user_id,
+        )
+        db.session.add(item)
+        db.session.commit()
+        return jsonify({"item": _public_inventory_item(item)}), 201
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"code": "INTERNAL_ERROR", "message": "Unable to create inventory item"}), 500
+
+@loan_app_dp.route("/my_inventory", methods=["GET"])
+@require_auth
+def get_my_inventory():
+    try:
+        items = db.session.scalars(
+            db.select(InventoryItem)
+            .where(InventoryItem.user_id == g.user_id)
+            .order_by(InventoryItem.id)
+        ).all()
+        return jsonify({"items": [_public_inventory_item(item) for item in items]}), 200
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify({"code": "INTERNAL_ERROR", "message": "Unable to load inventory"}), 500
 
 @loan_app_dp.route("/loans")
 @require_auth
