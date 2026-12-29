@@ -20,3 +20,5 @@ class User(db.Model):
         server_default=text("CURRENT_TIMESTAMP"),
         nullable=False,
     )
+
+    inventory_items = db.relationship("InventoryItem", back_populates="user")

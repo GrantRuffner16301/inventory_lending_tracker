@@ -25,3 +25,5 @@ class InventoryItem(db.Model):
         db.ForeignKey("users.id"),
         nullable=False,
     )
+
+    user = db.relationship("User", back_populates="inventory_items")
